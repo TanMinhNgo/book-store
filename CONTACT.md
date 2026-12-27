@@ -38,6 +38,7 @@ Tài liệu này ghi nhận tiến độ và các công việc đã thực hiệ
       - `AI_PROVIDER` (`mock` hoặc `anthropic`, mặc định `mock`), `AI_API_KEY`, `AI_MODEL` (mặc định `claude-sonnet-5-5`), `AI_RATE_LIMIT_PER_MINUTE`
   - `.gitignore`:
     - Loại trừ `node_modules/`, `dist/`, `build/`, `*.tsbuildinfo`, `.env`, `.env.*` (giữ lại `!.env.example`), `coverage/`, logs, caches, file của OS và editor.
+    - Sau khi tích hợp nhánh gốc, đã bỏ khối trùng ở cuối file (`node_modules/`, `dist/`, `coverage/`, `.env`, `.env.*`, `!.env.example`). Mỗi mẫu giờ chỉ xuất hiện một lần, và tập file bị loại trừ không đổi.
 
 ## Task đang bị chặn / chưa hoàn tất
 *(Không có.)*
@@ -49,6 +50,7 @@ Tài liệu này ghi nhận tiến độ và các công việc đã thực hiệ
 - Dùng Adminer: `docker compose up -d adminer`, rồi mở `http://localhost:8080` (server `db`, user/pass `postgres`, database `app_db`).
 - Sao chép `.env.example` thành `.env` và thay các giá trị placeholder trước khi kết nối dịch vụ thật (SePay / Anthropic / JWT).
 - Task này không thực hiện thao tác Git nào (stage/commit/push).
+
 # be-01 · Khung API và npm workspaces
 
 Đã tạo packages/shared, apps/api và apps/web. Workspace web chỉ xuất lại các hợp đồng dùng chung. Script pretest chạy build cả ba workspace theo thứ tự shared, API, web để test khởi động luôn dùng bản server vừa biên dịch.

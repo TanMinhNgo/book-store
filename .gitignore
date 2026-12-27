@@ -31,9 +31,3 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
-node_modules/
-dist/
-coverage/
-.env
-.env.*
-!.env.example
