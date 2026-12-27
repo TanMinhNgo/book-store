@@ -43,7 +43,9 @@ test("PostgreSQL migration matches Prisma and demo seed is repeatable", async ()
       admin = new Client({ connectionString: url });
       await admin.connect();
     }
-    await admin.query(`CREATE DATABASE "${name}"`);
+    // Windows can default to WIN1252. template0 allows changing encoding and locale.
+    await admin.query(`CREATE DATABASE "${name}" TEMPLATE template0
+      ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C'`);
     created = true;
     const target = new URL(url);
     target.pathname = "/" + name;
@@ -73,6 +75,8 @@ test("PostgreSQL migration matches Prisma and demo seed is repeatable", async ()
       expect(await compare("BookDemo!2026", user.passwordHash)).toBe(true);
     }
     expect(await db.category.count()).toBe(10);
+    expect(await db.tag.findUnique({ where: { name: "Nhập môn" } }))
+      .toMatchObject({ name: "Nhập môn" });
     const books = await db.book.findMany({ include: { tags: true, authors: true } });
     expect(books).toHaveLength(60);
     expect(books.every(book => book.tags.length && book.authors.length)).toBe(true);

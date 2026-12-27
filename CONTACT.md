@@ -10,6 +10,7 @@ Tài liệu này ghi nhận tiến độ và các công việc đã thực hiệ
 - Seed trong một transaction gồm 4 vai trò, 10 thể loại, 60 sách, 1 khảo sát và cấu hình gợi ý v1. Dùng `surveyOptionCriteriaSchema` của shared khi ghi tiêu chí.
 - `apps/api/test/database.test.mjs` kiểm tra migration, độ khớp schema, seed hai lần và ba ràng buộc unique. Chưa xác nhận kết quả runtime trên host.
 - Sau lần kiểm tra đầu, đã sửa test để đọc `bin.prisma` từ manifest của Prisma 6.19.0. Entry mặc định trỏ tới `build/types.js` nên lần trước test dừng trước migration.
+- Lần kiểm tra tiếp theo đã qua migration và đối chiếu schema, nhưng seed gặp lỗi PostgreSQL 22P05 trên Windows. Test hiện tạo database UTF-8 từ template0 với locale C và kiểm tra đọc lại tag “Nhập môn” sau hai lần seed. Chờ host xác nhận.
 
 ### `devops-01` — Khởi tạo hạ tầng phát triển (Docker Compose & cấu hình môi trường mẫu)
 - **Trạng thái**: Đạt 4/4 tiêu chí. Host verifier đã xác nhận yêu cầu Node.js `v24.10.0`.
