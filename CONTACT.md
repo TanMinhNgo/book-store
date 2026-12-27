@@ -28,4 +28,6 @@ Chạy tại gốc qua cmd.exe trên Windows x64, Node.js v24.10.0, npm 11.6.1, 
 - `npm test` trả mã 0, đạt 8/8 test (shared 1, API 6, web 1). API và web đều import được @app/shared. Supertest xác nhận GET /api/health trả 200 và đúng JSON.
 - Log sau khi đồng bộ cấu hình Node 24 nằm trong thư mục bàn giao ở file be-01-node24-config-checks.json.
 
-Kết quả trên sử dụng dependency có sẵn. Chưa chạy `npm install` vì ngoài danh sách lệnh cho phép, chưa tạo lockfile gốc. Cần cài mới tại gốc trên Node v24.10.0 để xác minh phiên bản `@types/node` vừa khai báo, tạo `package-lock.json` rồi chạy lại build và test.
+Các kết quả trên dùng dependency có sẵn. Bản bàn giao này bổ sung `npm run lint` ở gốc với ESLint và typescript-eslint cho mã nguồn và test trong cả ba workspace, bỏ qua dist và coverage.
+
+Sau bàn giao, host tự chạy `npm install`, `npm test`, `npm run lint` và `npm run build` tại gốc trên Node v24.10.0. Dùng log của host để đối chiếu kết quả cài đặt, lockfile và kiểm tra sau cài đặt.

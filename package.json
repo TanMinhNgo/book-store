@@ -11,10 +11,13 @@
   ],
   "scripts": {
     "build": "npm run build --workspaces",
+    "lint": "eslint apps packages",
     "pretest": "npm run build",
     "test": "npm test --workspaces"
   },
   "devDependencies": {
+    "eslint": "^9.39.1",
+    "typescript-eslint": "^8.48.0",
     "typescript": "~5.9.3",
     "vitest": "^3.2.6",
     "@types/node": "^24.10.0"
