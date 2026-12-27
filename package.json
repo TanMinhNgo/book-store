@@ -10,6 +10,7 @@
     "apps/web"
   ],
   "scripts": {
+    "check:node": "node scripts/check-node-version.mjs",
     "build": "npm run build --workspaces",
     "lint": "eslint apps packages",
     "pretest": "npm run build",
