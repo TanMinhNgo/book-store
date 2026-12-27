@@ -2,12 +2,16 @@
 
 Đã tạo packages/shared, apps/api và apps/web. Workspace web chỉ xuất lại các hợp đồng dùng chung. Script pretest chạy build cả ba workspace theo thứ tự shared, API, web để test khởi động luôn dùng bản server vừa biên dịch.
 
-## Chạy trên Node 20
+## Chạy tại thư mục gốc
+
+Phiên kiểm tra hiện tại dùng Node v24.10.0 theo hướng dẫn dự án. `.nvmrc` và `engines.node` vẫn chỉ định Node 20 theo đặc tả ban đầu.
 
 1. Chạy `npm install` tại thư mục gốc.
 2. Sao chép `apps/api/.env.example` thành `apps/api/.env` hoặc đặt PORT và CORS_ORIGIN trong môi trường. Origin phải có dạng http://localhost:5173, không có dấu / cuối.
 3. Chạy `npm run build` và `npm test` tại thư mục gốc.
 4. Chạy `npm start -w @app/api`. GET /api/health phải trả HTTP 200 và `{"status":"ok"}`.
+
+Khi chạy riêng `npm test -w @app/api`, hãy chạy `npm run build` tại gốc trước để cập nhật `packages/shared/dist` và `apps/api/dist/server.js`. Lệnh test riêng bỏ qua pretest của gói gốc nên có thể dùng bản biên dịch cũ hoặc thiếu file.
 
 ## Bàn giao
 
@@ -22,6 +26,6 @@ Chạy tại gốc qua cmd.exe trên Windows x64, Node.js v24.10.0, npm 11.6.1, 
 
 - `npm run build` trả mã 0 cho cả ba workspace.
 - `npm test` trả mã 0, đạt 8/8 test (shared 1, API 6, web 1). API và web đều import được @app/shared. Supertest xác nhận GET /api/health trả 200 và đúng JSON.
-- Log trong thư mục bàn giao ở file be-01-verified-checks.json.
+- Log lần chạy lại trong thư mục bàn giao ở file be-01-node24-checks.json.
 
 Kết quả trên sử dụng dependency có sẵn. Chưa chạy `npm install` vì ngoài danh sách lệnh cho phép, chưa tạo lockfile gốc. Cần xác minh cài mới, build và test trên Node 20.
