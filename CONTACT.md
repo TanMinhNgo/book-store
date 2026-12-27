@@ -4,7 +4,7 @@
 
 ## Chạy tại thư mục gốc
 
-Phiên kiểm tra hiện tại dùng Node v24.10.0 theo hướng dẫn dự án. `.nvmrc` và `engines.node` vẫn chỉ định Node 20 theo đặc tả ban đầu.
+Dùng Node v24.10.0 theo `.nvmrc`. Gói gốc hỗ trợ Node 24.x và khai báo `@types/node` phiên bản ^24.10.0.
 
 1. Chạy `npm install` tại thư mục gốc.
 2. Sao chép `apps/api/.env.example` thành `apps/api/.env` hoặc đặt PORT và CORS_ORIGIN trong môi trường. Origin phải có dạng http://localhost:5173, không có dấu / cuối.
@@ -26,6 +26,6 @@ Chạy tại gốc qua cmd.exe trên Windows x64, Node.js v24.10.0, npm 11.6.1, 
 
 - `npm run build` trả mã 0 cho cả ba workspace.
 - `npm test` trả mã 0, đạt 8/8 test (shared 1, API 6, web 1). API và web đều import được @app/shared. Supertest xác nhận GET /api/health trả 200 và đúng JSON.
-- Log lần chạy lại trong thư mục bàn giao ở file be-01-node24-checks.json.
+- Log sau khi đồng bộ cấu hình Node 24 nằm trong thư mục bàn giao ở file be-01-node24-config-checks.json.
 
-Kết quả trên sử dụng dependency có sẵn. Chưa chạy `npm install` vì ngoài danh sách lệnh cho phép, chưa tạo lockfile gốc. Cần xác minh cài mới, build và test trên Node 20.
+Kết quả trên sử dụng dependency có sẵn. Chưa chạy `npm install` vì ngoài danh sách lệnh cho phép, chưa tạo lockfile gốc. Cần cài mới tại gốc trên Node v24.10.0 để xác minh phiên bản `@types/node` vừa khai báo, tạo `package-lock.json` rồi chạy lại build và test.
