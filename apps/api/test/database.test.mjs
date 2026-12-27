@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "pg";
 import { compare } from "bcryptjs";
@@ -50,7 +50,8 @@ test("PostgreSQL migration matches Prisma and demo seed is repeatable", async ()
     const run = (...args) => execFileSync(process.execPath, args, {
       cwd: root, env: { ...process.env, DATABASE_URL: target.href }, timeout: 90000,
     });
-    const prisma = requireFromApi.resolve("prisma");
+    const manifest = requireFromApi.resolve("prisma/package.json");
+    const prisma = join(dirname(manifest), requireFromApi(manifest).bin.prisma);
     try {
       run(prisma, "migrate", "dev", "--skip-generate", "--skip-seed");
     } catch (error) {
