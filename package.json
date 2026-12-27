@@ -1,0 +1,22 @@
+{
+  "name": "app-monorepo",
+  "private": true,
+  "engines": {
+    "node": "20.x"
+  },
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "pretest": "npm run build -w @app/shared",
+    "test": "npm test --workspaces"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.6",
+    "@types/node": "^20.17.0"
+  }
+}
