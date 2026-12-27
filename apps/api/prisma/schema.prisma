@@ -1,0 +1,265 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  SALE
+  MANAGER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum ReadingLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum PaymentProvider {
+  SEPAY
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+model User {
+  id               String @id @default(cuid())
+  email            String @unique
+  passwordHash     String
+  name             String
+  role             Role @default(CUSTOMER)
+  isActive         Boolean @default(true)
+  createdAt        DateTime @default(now())
+  cart             Cart?
+  orders           Order[]
+  surveyResponses  SurveyResponse[]
+  userPreference   UserPreference?
+  recommendationConfigs RecommendationConfig[]
+  chatSessions     ChatSession[]
+  auditLogs        AuditLog[]
+}
+
+model Category {
+  id               String @id @default(cuid())
+  name             String
+  slug             String @unique
+  createdAt        DateTime @default(now())
+  books            Book[]
+}
+
+model Author {
+  id               String @id @default(cuid())
+  name             String
+  createdAt        DateTime @default(now())
+  books            Book[]
+}
+
+model Tag {
+  id               String @id @default(cuid())
+  name             String @unique
+  createdAt        DateTime @default(now())
+  books            Book[]
+}
+
+model Book {
+  id               String @id @default(cuid())
+  title            String
+  slug             String @unique
+  description      String
+  price            Int
+  coverUrl         String?
+  publishedAt      DateTime?
+  pages            Int
+  language         String
+  readingLevel     ReadingLevel
+  ratingAvg        Float @default(0)
+  ratingCount      Int @default(0)
+  soldCount        Int @default(0)
+  stock            Int @default(0)
+  isActive         Boolean @default(true)
+  categoryId       String
+  createdAt        DateTime @default(now())
+  category         Category @relation(fields: [categoryId], references: [id])
+  cartItems        CartItem[]
+  orderItems       OrderItem[]
+  authors          Author[]
+  tags             Tag[]
+  @@index([categoryId])
+}
+
+model Cart {
+  id               String @id @default(cuid())
+  userId           String @unique
+  createdAt        DateTime @default(now())
+  user             User @relation(fields: [userId], references: [id])
+  cartItems        CartItem[]
+}
+
+model CartItem {
+  id               String @id @default(cuid())
+  cartId           String
+  bookId           String
+  quantity         Int @default(1)
+  createdAt        DateTime @default(now())
+  cart             Cart @relation(fields: [cartId], references: [id])
+  book             Book @relation(fields: [bookId], references: [id])
+  @@index([bookId])
+  @@unique([cartId, bookId])
+}
+
+model Order {
+  id               String @id @default(cuid())
+  code             String @unique
+  userId           String
+  status           OrderStatus @default(PENDING)
+  total            Int
+  createdAt        DateTime @default(now())
+  user             User @relation(fields: [userId], references: [id])
+  orderItems       OrderItem[]
+  payments         Payment[]
+  @@index([userId])
+}
+
+model OrderItem {
+  id               String @id @default(cuid())
+  orderId          String
+  bookId           String
+  quantity         Int
+  unitPrice        Int
+  createdAt        DateTime @default(now())
+  order            Order @relation(fields: [orderId], references: [id])
+  book             Book @relation(fields: [bookId], references: [id])
+  @@index([bookId])
+  @@unique([orderId, bookId])
+}
+
+model Payment {
+  id               String @id @default(cuid())
+  orderId          String
+  provider         PaymentProvider @default(SEPAY)
+  amount           Int
+  status           PaymentStatus @default(PENDING)
+  expiresAt        DateTime
+  transactionId    String? @unique
+  rawPayload       Json?
+  createdAt        DateTime @default(now())
+  order            Order @relation(fields: [orderId], references: [id])
+  @@index([orderId])
+}
+
+model Survey {
+  id               String @id @default(cuid())
+  title            String
+  isActive         Boolean @default(true)
+  createdAt        DateTime @default(now())
+  surveyQuestions  SurveyQuestion[]
+  surveyResponses  SurveyResponse[]
+}
+
+model SurveyQuestion {
+  id               String @id @default(cuid())
+  surveyId         String
+  prompt           String
+  position         Int
+  createdAt        DateTime @default(now())
+  survey           Survey @relation(fields: [surveyId], references: [id])
+  surveyOptions    SurveyOption[]
+  @@index([surveyId])
+}
+
+model SurveyOption {
+  id               String @id @default(cuid())
+  questionId       String
+  label            String
+  criteria         Json
+  createdAt        DateTime @default(now())
+  question         SurveyQuestion @relation(fields: [questionId], references: [id])
+  @@index([questionId])
+}
+
+model SurveyResponse {
+  id               String @id @default(cuid())
+  surveyId         String
+  userId           String
+  answers          Json
+  createdAt        DateTime @default(now())
+  survey           Survey @relation(fields: [surveyId], references: [id])
+  user             User @relation(fields: [userId], references: [id])
+  @@index([surveyId])
+  @@index([userId])
+}
+
+model UserPreference {
+  id               String @id @default(cuid())
+  userId           String @unique
+  profile          Json
+  updatedAt        DateTime @updatedAt
+  createdAt        DateTime @default(now())
+  user             User @relation(fields: [userId], references: [id])
+}
+
+model RecommendationConfig {
+  id               String @id @default(cuid())
+  version          Int @unique
+  weights          Json
+  isActive         Boolean @default(false)
+  createdById      String
+  createdAt        DateTime @default(now())
+  createdBy        User @relation(fields: [createdById], references: [id])
+  @@index([createdById])
+}
+
+model ChatSession {
+  id               String @id @default(cuid())
+  userId           String
+  createdAt        DateTime @default(now())
+  user             User @relation(fields: [userId], references: [id])
+  chatMessages     ChatMessage[]
+  @@index([userId])
+}
+
+model ChatMessage {
+  id               String @id @default(cuid())
+  sessionId        String
+  role             ChatRole
+  content          String
+  createdAt        DateTime @default(now())
+  session          ChatSession @relation(fields: [sessionId], references: [id])
+  @@index([sessionId])
+}
+
+model AuditLog {
+  id               String @id @default(cuid())
+  actorId          String?
+  action           String
+  entity           String
+  entityId         String
+  details          Json?
+  createdAt        DateTime @default(now())
+  actor            User? @relation(fields: [actorId], references: [id])
+  @@index([actorId])
+}

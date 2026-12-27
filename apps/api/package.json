@@ -9,6 +9,8 @@
     "start": "node dist/server.js"
   },
   "dependencies": {
+    "@prisma/client": "6.19.0",
+    "bcryptjs": "^3.0.2",
     "@app/shared": "0.1.0",
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",
