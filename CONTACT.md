@@ -5,8 +5,13 @@ Tài liệu này ghi nhận tiến độ và các công việc đã thực hiệ
 ## Task đã hoàn thành
 
 ### `devops-01` — Khởi tạo hạ tầng phát triển (Docker Compose & cấu hình môi trường mẫu)
-- **Trạng thái**: Đã tạo đầy đủ file cấu hình; bước chạy kiểm chứng bằng Docker Compose chưa thực hiện được do quyền thực thi lệnh bị từ chối trong phiên làm việc.
+- **Trạng thái**: Bị chặn ở bước kiểm chứng runtime — toàn bộ file cấu hình đã hoàn tất và đạt kiểm tra tĩnh, nhưng không thể chạy `docker compose` trong phiên này do bị từ chối quyền thực thi lệnh.
 - **Cập nhật lúc**: 2026-12-27
+- **Lý do chưa hoàn tất kiểm chứng**:
+  - `docker compose config` → bị từ chối: `permission check failed for command "docker compose config": user denied permission to run command`.
+  - `docker compose up -d db` → bị từ chối: `permission check failed for command "docker compose up -d db": user denied permission to run command`.
+  - Do đó chưa thể chạy `docker compose ps db` để xác nhận trạng thái `healthy`, và không được phép tìm cách né/vượt kiểm tra quyền này.
+  - Ngoài ra, review có đề cập đến skill `Ponytail`, nhưng skill này không tồn tại trong danh sách skill của phiên hiện tại.
 - **Các file đã tạo**:
   - `docker-compose.yml`:
     - Service `db`: `postgres:16-alpine`, cổng `5432:5432`, volume bền vững `postgres_data:/var/lib/postgresql/data`, healthcheck `pg_isready -U postgres -d app_db`.
