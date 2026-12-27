@@ -13,4 +13,11 @@
 
 - Đã viết 7 test Vitest, gồm Supertest cho health, CORS, lỗi HTTP và kiểm tra body. Gắn validateBody(schema) trước handler của các route nhận JSON. Hiện chỉ có route GET health trong ứng dụng.
 - Các giá trị OrderStatus và PaymentStatus là đề xuất ban đầu, cần đối chiếu với nghiệp vụ trước khi tạo migration.
-- Chưa xác minh trên Node 20. Host dùng Node 24.10.0 và thiếu npm-cli.js nên cả build và test dừng trước khi chạy script. npm install ngoài danh sách lệnh được phép, chưa có lockfile.
+- Vitest được khai báo trong devDependencies ở gốc. Khi chạy script của workspace, npm thêm node_modules/.bin ở thư mục gốc vào PATH nên cả ba workspace dùng chung Vitest.
+- Khi cấu hình không hợp lệ, server in thông báo kèm tên biến ra stderr và thoát với mã 1 trước khi mở cổng. Thay đổi này chưa được chạy thử.
+
+## Kiểm tra lại sau review
+
+Host chạy Node.js v24.10.0. Cả `npm run build` và `npm test` tại gốc đều trả mã 1 với MODULE_NOT_FOUND do thiếu npm-cli.js. Không có test nào được thực thi nên chưa có số test đạt. Các thư mục dist có sẵn không xác nhận kết quả build.
+
+Chưa chạy được `npm install` vì lệnh này nằm ngoài danh sách cho phép. Chưa tạo package-lock.json hoặc xác minh liên kết @app/shared. Cần chạy lại các bước 1–4 trên Node 20 với npm hoạt động để xác nhận build, import FE/BE và số test đạt.
