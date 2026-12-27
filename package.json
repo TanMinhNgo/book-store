@@ -7,9 +7,6 @@
     "node": "24.10.0"
   },
   "scripts": {
-    "check:node": "node scripts/check-node-version.mjs",
-    "test": "node scripts/check-node-version.mjs",
-    "lint": "node scripts/check-node-version.mjs",
-    "build": "node scripts/check-node-version.mjs"
+    "check:node": "node scripts/check-node-version.mjs"
   }
 }

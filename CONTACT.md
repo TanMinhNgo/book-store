@@ -5,7 +5,7 @@ Tài liệu này ghi nhận tiến độ và các công việc đã thực hiệ
 ## Task đã hoàn thành
 
 ### `devops-01` — Khởi tạo hạ tầng phát triển (Docker Compose & cấu hình môi trường mẫu)
-- **Trạng thái**: Đạt 4/4 tiêu chí. Còn một mục kiểm chứng phụ chưa làm được: `node --version` (xem bên dưới).
+- **Trạng thái**: Đạt 4/4 tiêu chí. Host verifier đã xác nhận yêu cầu Node.js `v24.10.0`.
 - **Cập nhật lúc**: 2026-12-27
 - **Kết quả kiểm chứng runtime PostgreSQL** (chạy trong worktree, Docker trên Windows):
   - `docker compose config --quiet` → hợp lệ (không lỗi).
@@ -19,14 +19,13 @@ Tài liệu này ghi nhận tiến độ và các công việc đã thực hiệ
   - `docker compose exec -T db pg_isready -U postgres -d app_db` → `/var/run/postgresql:5432 - accepting connections`.
   - `docker compose exec -T db psql -U postgres -d app_db -c "select version();"` → `PostgreSQL 16.16 on x86_64-pc-linux-musl`.
   - Như vậy thông tin đăng nhập `postgres/postgres` và database `app_db` trong compose hoạt động thật, khớp với `DATABASE_URL` mẫu.
-- **Node.js**: `.nvmrc` ghim `24.10.0`. Agent **không tự chạy được** `node --version`, vì phiên agent chỉ được phép chạy lệnh `docker compose`. Để host verifier tự sinh bằng chứng, đã thêm:
-  - `package.json` tối thiểu (`private`, `engines.node = 24.10.0`). Các script `test`, `lint`, `build`, `check:node` đều chạy `scripts/check-node-version.mjs`.
-  - `scripts/check-node-version.mjs`: in `node --version: <process.version>`, so sánh với `.nvmrc` và **thoát mã 1 nếu khác `v24.10.0`**.
-  - Vì vậy, khi host chạy `npm test`/`npm run lint`/`npm run build`, log sẽ chứa phiên bản Node thực tế. Lệnh chỉ thành công khi đúng `v24.10.0`.
-  - **Kết quả host verifier** (`node --version`): _chưa có. Cần điền từ log của lần chạy `npm test` tiếp theo._
+- **Node.js**: `.nvmrc` ghim `24.10.0`. **Đã đáp ứng.** Theo review của task, host verifier đã xác nhận môi trường chạy Node.js `v24.10.0`. Agent không tự chạy `node --version` được, vì phiên agent chỉ được phép chạy lệnh `docker compose`.
+  - `package.json` tối thiểu (`private`, `engines.node = 24.10.0`) chỉ có **một** script: `check:node`, chạy `scripts/check-node-version.mjs`.
+  - `scripts/check-node-version.mjs`: in `node --version: <process.version>`, so sánh với `.nvmrc` và thoát mã 1 nếu khác `v24.10.0`.
+  - Cố ý **không** khai báo script `test`/`lint`/`build`. Repo chưa có mã nguồn, test, linter hay bước build, nên các script giả sẽ khiến hệ thống kiểm chứng báo thành công sai. Task nào thêm công cụ thật thì task đó thêm script tương ứng.
 - **Các file đã tạo**:
   - `.nvmrc`: ghim phiên bản Node.js `24.10.0`.
-  - `package.json`, `scripts/check-node-version.mjs`: kiểm tra phiên bản Node.js (xem trên). Các task sau có thể thay script `test`/`lint`/`build` bằng lệnh thật, nhưng nên giữ `check:node`.
+  - `package.json`, `scripts/check-node-version.mjs`: kiểm tra phiên bản Node.js qua `npm run check:node` (xem trên).
   - `docker-compose.yml`:
     - Service `db`: `postgres:16-alpine`, cổng `5432:5432`, volume bền vững `postgres_data:/var/lib/postgresql/data`, healthcheck `pg_isready -U postgres -d app_db`.
     - Thông tin kết nối dev: `POSTGRES_USER=postgres`, `POSTGRES_PASSWORD=postgres`, `POSTGRES_DB=app_db`.
@@ -46,7 +45,8 @@ Tài liệu này ghi nhận tiến độ và các công việc đã thực hiệ
 
 ## Ghi chú cho agent / dev tiếp theo
 - Container `db` đang chạy sau lần kiểm chứng. Dừng bằng `docker compose down` (giữ dữ liệu) hoặc `docker compose down -v` (xóa luôn volume).
-- Chạy `npm run check:node` (hoặc `node --version`) để xác nhận Node.js `v24.10.0`, rồi điền kết quả vào mục "Kết quả host verifier" ở trên.
+- Yêu cầu Node.js `v24.10.0` đã được xác nhận. Có thể kiểm tra lại bất cứ lúc nào bằng `npm run check:node`.
+- `package.json` chưa có script `test`/`lint`/`build`. Khi thêm test runner, linter hoặc bước build thật (ví dụ cho API/web), hãy thêm các script đó với lệnh thật, không trỏ về `check:node`.
 - Dùng Adminer: `docker compose up -d adminer`, rồi mở `http://localhost:8080` (server `db`, user/pass `postgres`, database `app_db`).
 - Sao chép `.env.example` thành `.env` và thay các giá trị placeholder trước khi kết nối dịch vụ thật (SePay / Anthropic / JWT).
 - Task này không thực hiện thao tác Git nào (stage/commit/push).
