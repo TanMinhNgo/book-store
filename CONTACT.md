@@ -1,6 +1,6 @@
 # be-01 · Khung API và npm workspaces
 
-Đã tạo packages/shared, apps/api và apps/web. Workspace web chỉ xuất lại các hợp đồng dùng chung. Script build chạy shared trước API và web. Script pretest biên dịch shared để có thể chạy test ngay sau khi cài dependency.
+Đã tạo packages/shared, apps/api và apps/web. Workspace web chỉ xuất lại các hợp đồng dùng chung. Script pretest chạy build cả ba workspace theo thứ tự shared, API, web để test khởi động luôn dùng bản server vừa biên dịch.
 
 ## Chạy trên Node 20
 
@@ -11,13 +11,17 @@
 
 ## Bàn giao
 
-- Đã viết 7 test Vitest, gồm Supertest cho health, CORS, lỗi HTTP và kiểm tra body. Gắn validateBody(schema) trước handler của các route nhận JSON. Hiện chỉ có route GET health trong ứng dụng.
+- Đã viết 8 test Vitest, gồm Supertest cho health, CORS, lỗi HTTP và kiểm tra body. Gắn validateBody(schema) trước handler của các route nhận JSON. Hiện chỉ có route GET health trong ứng dụng.
 - Các giá trị OrderStatus và PaymentStatus là đề xuất ban đầu, cần đối chiếu với nghiệp vụ trước khi tạo migration.
 - Vitest được khai báo trong devDependencies ở gốc. Khi chạy script của workspace, npm thêm node_modules/.bin ở thư mục gốc vào PATH nên cả ba workspace dùng chung Vitest.
-- Khi cấu hình không hợp lệ, server in thông báo kèm tên biến ra stderr và thoát với mã 1 trước khi mở cổng. Thay đổi này chưa được chạy thử.
+- Test startup chạy dist/server.js trong tiến trình riêng, bỏ PORT và CORS_ORIGIN và cách ly file .env. Đã xác nhận stderr nêu cả hai biến trên một dòng, không có stack trace, tiến trình thoát mã 1 và không báo đang lắng nghe.
 
 ## Kiểm tra lại sau review
 
-Host chạy Node.js v24.10.0. Cả `npm run build` và `npm test` tại gốc đều trả mã 1 với MODULE_NOT_FOUND do thiếu npm-cli.js. Không có test nào được thực thi nên chưa có số test đạt. Các thư mục dist có sẵn không xác nhận kết quả build.
+Chạy tại gốc qua cmd.exe trên Windows x64, Node.js v24.10.0, npm 11.6.1, Vitest 3.2.7. PowerShell trên host này trỏ tới npm-cli.js bị thiếu.
 
-Chưa chạy được `npm install` vì lệnh này nằm ngoài danh sách cho phép. Chưa tạo package-lock.json hoặc xác minh liên kết @app/shared. Cần chạy lại các bước 1–4 trên Node 20 với npm hoạt động để xác nhận build, import FE/BE và số test đạt.
+- `npm run build` trả mã 0 cho cả ba workspace.
+- `npm test` trả mã 0, đạt 8/8 test (shared 1, API 6, web 1). API và web đều import được @app/shared. Supertest xác nhận GET /api/health trả 200 và đúng JSON.
+- Log trong thư mục bàn giao ở file be-01-verified-checks.json.
+
+Kết quả trên sử dụng dependency có sẵn. Chưa chạy `npm install` vì ngoài danh sách lệnh cho phép, chưa tạo lockfile gốc. Cần xác minh cài mới, build và test trên Node 20.
