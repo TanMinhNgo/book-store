@@ -1,1 +1,4 @@
-export { Role, OrderStatus, PaymentStatus, healthSchema, type HealthResponse } from "@app/shared";
+export {
+  Role, OrderStatus, PaymentStatus, healthSchema, apiErrorSchema,
+  type HealthResponse, type ApiErrorBody,
+} from "@app/shared";
